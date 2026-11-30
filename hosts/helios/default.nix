@@ -13,7 +13,11 @@
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernelParams = [ "nvidia-drm.modeset=1" ];
+  # thunderbolt.host_reset=0: on resume, the kernel's default TBT host
+  # reset knocks the eGPU off the PCIe link before nvidia can reinit it,
+  # causing "nvidia-modeset: Error while waiting for GPU progress" and a
+  # wedged GPU that needs a hard reboot.
+  boot.kernelParams = [ "nvidia-drm.modeset=1" "thunderbolt.host_reset=0" ];
 
   networking.networkmanager.enable = true;
   # gamemode's cpu/gpu-governor polkit rule only grants to this group;
@@ -48,7 +52,17 @@
     # keeps the eGPU's clocks from idling down between frames over
     # Thunderbolt; without this the driver re-inits state on every wake.
     nvidiaPersistenced = true;
+    # wires up nvidia-suspend/resume/hibernate systemd services and sets
+    # NVreg_PreserveVideoMemoryAllocations=1, so GPU state actually
+    # survives a suspend instead of coming back wedged.
+    powerManagement.enable = true;
   };
+
+  # S0ix-based runtime power management for the GPU; reported to help with
+  # the same post-resume "waiting for GPU progress" hang on eGPU setups.
+  boot.extraModprobeConfig = ''
+    options nvidia NVreg_EnableS0ixPowerManagement=1
+  '';
 
   # No disk swap is configured; zram gives Steam/games headroom before the
   # OOM killer steps in, since 14G RAM alone gets exhausted by modern games.
