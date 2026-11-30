@@ -24,8 +24,8 @@
   # without it cpugovctl silently fails and the governor never switches.
   users.users.gazab.extraGroups = [ "networkmanager" "gamemode" ];
 
-  allowedUnfreePackages = [ "vscode" "nvidia-x11" "nvidia-settings" "unrar" ];
-  environment.systemPackages = [ pkgs.vscode ];
+  allowedUnfreePackages = [ "vscode" "nvidia-x11" "nvidia-settings" "unrar" "discord" ];
+  environment.systemPackages = [ pkgs.vscode pkgs.discord ];
 
   # bolt manages Thunderbolt device authorization; without it the eGPU's
   # PCIe link stays unauthorized and never shows up after hotplug.
