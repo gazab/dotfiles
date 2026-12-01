@@ -9,6 +9,8 @@
 
   programs.gamescope.enable = true;
 
+  environment.systemPackages = [ pkgs.protonup-qt ];
+
   # auto-bumps CPU governor/GPU perf while a game runs instead of forcing
   # performance mode system-wide (worse battery life otherwise).
   programs.gamemode.enable = true;
