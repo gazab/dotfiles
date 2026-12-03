@@ -24,7 +24,7 @@
   # without it cpugovctl silently fails and the governor never switches.
   users.users.gazab.extraGroups = [ "networkmanager" "gamemode" ];
 
-  allowedUnfreePackages = [ "vscode" "nvidia-x11" "nvidia-settings" "unrar" "discord" ];
+  allowedUnfreePackages = [ "vscode" "nvidia-x11" "nvidia-kernel-modules" "nvidia-settings" "unrar" "discord" ];
   environment.systemPackages = [ pkgs.vscode pkgs.discord ];
 
   # bolt manages Thunderbolt device authorization; without it the eGPU's
@@ -47,7 +47,9 @@
   };
   hardware.nvidia = {
     modesetting.enable = true;
-    open = true;
+    # closed/proprietary module: required to actually disable GSP firmware
+    # below (the open module mandates GSP and ignores the option otherwise).
+    open = false;
     nvidiaSettings = true;
     # pinned to the 580 production branch: 595.x has reports of mid-session
     # VK_ERROR_DEVICE_LOST/GPU hangs during GPU-intensive scenes (observed
@@ -65,8 +67,11 @@
 
   # S0ix-based runtime power management for the GPU; reported to help with
   # the same post-resume "waiting for GPU progress" hang on eGPU setups.
+  # GSP firmware offloads scheduling to an onboard microcontroller whose
+  # timing assumptions don't hold over the added latency of a Thunderbolt
+  # eGPU link; a known cause of Xid 13 Graphics Exceptions under load.
   boot.extraModprobeConfig = ''
-    options nvidia NVreg_EnableS0ixPowerManagement=1
+    options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_EnableGpuFirmware=0
   '';
 
   # No disk swap is configured; zram gives Steam/games headroom before the
