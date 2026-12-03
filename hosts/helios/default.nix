@@ -32,6 +32,7 @@
   services.hardware.bolt.enable = true;
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="thunderbolt", ATTR{authorized}=="0", ATTR{authorized}="1"
+    SUBSYSTEM=="power_supply", KERNEL=="BAT1", ATTR{charge_control_end_threshold}="80"
   '';
 
   services.input-remapper = {
@@ -48,7 +49,11 @@
     modesetting.enable = true;
     open = true;
     nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    # pinned to the 580 production branch: 595.x has reports of mid-session
+    # VK_ERROR_DEVICE_LOST/GPU hangs during GPU-intensive scenes (observed
+    # in WoW, confirmed via gx.log DeviceLost + DXVK device-lost, no kernel
+    # Oops) that this branch predates.
+    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
     # keeps the eGPU's clocks from idling down between frames over
     # Thunderbolt; without this the driver re-inits state on every wake.
     nvidiaPersistenced = true;
