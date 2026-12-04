@@ -1,23 +1,18 @@
 {
-  # Answers *.nixflix with helios's tailnet IP so devices on the tailnet
-  # (once configured as a Split DNS nameserver in the Tailscale admin
-  # console) can resolve the same hostnames nginx already routes by.
+  # Answers *.nixflix with helios's tailnet IP for tailnet peers (set this
+  # up as a Split DNS nameserver in the Tailscale admin console).
   services.dnsmasq = {
     enable = true;
-    # Without this, NixOS points the *entire system's* DNS at 127.0.0.1
-    # (dnsmasq) by default -- but dnsmasq here only listens on tailscale0,
-    # so every lookup on helios itself would fail. This keeps dnsmasq
-    # scoped to just answering tailnet peers asking for *.nixflix.
+    # dnsmasq only listens on tailscale0; without this, NixOS would still
+    # point the whole system's DNS at it and break helios's own lookups.
     resolveLocalQueries = false;
     settings = {
       interface = "tailscale0";
       bind-interfaces = true;
       no-resolv = true;
-      # nginx's addHostsEntries wrote *.nixflix -> 127.0.0.1 into
-      # helios's own /etc/hosts (correct for helios itself). dnsmasq
-      # reads /etc/hosts by default and an exact match there wins over
-      # the address= wildcard below, so tailnet peers were getting told
-      # 127.0.0.1 too -- which resolves to themselves, not to helios.
+      # /etc/hosts has *.nixflix -> 127.0.0.1 (correct for helios itself)
+      # and wins over the address= wildcard below, so without this,
+      # tailnet peers were told 127.0.0.1 too instead of helios's IP.
       no-hosts = true;
       address = [ "/nixflix/100.99.188.26" ];
     };

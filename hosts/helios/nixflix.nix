@@ -2,13 +2,11 @@
 
 {
   environment.systemPackages = [
-    # for `agenix -e <secret>.age` to create/edit the encrypted secrets
-    # referenced below
+    # for `agenix -e <secret>.age`, to create/edit the secrets below
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  # agenix decrypts secrets at activation using the host's SSH key
-  # (age.identityPaths defaults to it once openssh is enabled).
+  # agenix decrypts secrets at activation using the host's SSH key.
   services.openssh.enable = true;
 
   age.secrets = {
@@ -82,20 +80,13 @@
         password._secret = config.age.secrets.jellyfin-admin-password.path;
       };
 
-      # Expose Jellyfin directly on the LAN (in addition to the nginx
-      # vhost) so Chromecast devices -- which can't join the tailnet or
-      # resolve jellyfin.nixflix -- can fetch streams directly from the
-      # server when casting, and so the official apps' local-network
-      # auto-discovery works.
+      # Exposes Jellyfin directly on the LAN so Chromecast (can't join the
+      # tailnet) and local-network auto-discovery still work.
       openFirewall = true;
       network = {
-        # Empty means "bind to all interfaces"; reverseProxy.enable
-        # defaults this to 127.0.0.1-only otherwise.
+        # Empty binds all interfaces; reverseProxy.enable would default to 127.0.0.1-only.
         localNetworkAddresses = [ ];
-        # Tell LAN clients to use the direct address rather than
-        # whatever hostname/IP they happened to reach the server
-        # through. Update if helios's LAN IP changes (consider a DHCP
-        # reservation on the router to keep it stable).
+        # Direct LAN address for casting; update if helios's LAN IP changes.
         publishedServerUriBySubnet = [ "192.168.0.0/24=http://192.168.0.15:8096" ];
       };
     };
