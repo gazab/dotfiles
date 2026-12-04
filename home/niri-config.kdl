@@ -55,6 +55,19 @@ window-rule {
     open-floating true
 }
 
+// Steam client and games launched through it land on the external 27GL850
+// (DP-9). Games don't share one app-id: Valve sets WM_CLASS to
+// "steam_app_<id>" for many (especially X11/Proton) titles, and gamescope's
+// own window shows up as "gamescope". Native-Wayland games can set their own
+// app-id instead — check `niri msg windows` while one is running and add a
+// dedicated rule here if it doesn't land on DP-9.
+window-rule {
+    match app-id="steam"
+    match app-id=r#"^steam_app_\d+$"#
+    match app-id="gamescope"
+    open-on-output "DP-9"
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
