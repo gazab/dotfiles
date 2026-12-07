@@ -9,11 +9,20 @@ input {
     }
 }
 
+// Physical layout: ultrawide sits above the laptop panel. Positions are in
+// logical pixels, so they must account for eDP-1's 1.25 scale (1920x1200
+// physical -> 1536x960 logical). The laptop is centered under the ultrawide:
+// (5120 - 1536) / 2 = 1792.
 output "HDMI-A-1" {
     // EDID flags both 3840x2160@59.997 and 5120x1440@59.977 as "preferred";
     // niri picks the wrong (4K 16:9) one, so the true 32:9 ultrawide mode
     // must be pinned explicitly.
     mode "5120x1440@59.977"
+    position x=0 y=0
+}
+
+output "eDP-1" {
+    position x=1792 y=1440
 }
 
 layout {
@@ -21,12 +30,12 @@ layout {
     center-focused-column "never"
 
     preset-column-widths {
+        proportion 0.25
         proportion 0.33333
         proportion 0.5
-        proportion 0.66667
     }
 
-    default-column-width { proportion 0.5; }
+    default-column-width { proportion 0.25; }
 
     focus-ring {
         width 4
