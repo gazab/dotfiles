@@ -42,5 +42,6 @@
     kubeswitch
     dnsutils
     google-cloud-sdk
+    nodejs
   ];
 }
