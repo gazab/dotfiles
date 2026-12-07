@@ -43,5 +43,6 @@
     dnsutils
     google-cloud-sdk
     nodejs
+    obsidian
   ];
 }
