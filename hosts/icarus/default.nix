@@ -17,6 +17,10 @@
   # Configure network connections interactively with nmcli or nmtui.
   networking.networkmanager.enable = true;
 
+  environment.systemPackages = with pkgs; [
+    teams-for-linux
+  ];
+
   # Do not change after install; see `man configuration.nix`.
   system.stateVersion = "26.05";
 }
