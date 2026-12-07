@@ -9,6 +9,13 @@ input {
     }
 }
 
+output "HDMI-A-1" {
+    // EDID flags both 3840x2160@59.997 and 5120x1440@59.977 as "preferred";
+    // niri picks the wrong (4K 16:9) one, so the true 32:9 ultrawide mode
+    // must be pinned explicitly.
+    mode "5120x1440@59.977"
+}
+
 layout {
     gaps 16
     center-focused-column "never"

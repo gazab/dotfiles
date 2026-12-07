@@ -10,5 +10,8 @@
     pkgs.swaylock
     pkgs.playerctl
     pkgs.brightnessctl
+    # Wayland clipboard (wl-copy/wl-paste); without it tools like `gh`
+    # silently can't copy to the clipboard.
+    pkgs.wl-clipboard
   ];
 }

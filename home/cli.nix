@@ -35,12 +35,14 @@
 
   programs.gh = {
     enable = true;
-    settings.aliases = {
-      co = "pr checkout";
-      pv = "pr view";
-    };
     extensions = [ pkgs.gh-s ];
   };
+
+  # home-manager's gh module always symlinks config.yml into the read-only
+  # Nix store, which breaks `gh auth login` (it writes to config.yml at the
+  # end of the flow). Leave config.yml unmanaged so gh owns it as a normal
+  # mutable file; aliases are set once via `gh alias set`.
+  xdg.configFile."gh/config.yml".enable = false;
 
   programs.fish = {
     enable = true;

@@ -40,6 +40,13 @@
             inputs.nixflix.nixosModules.default
           ];
         };
+        
+        icarus = mkHost {
+          hostname = "icarus";
+          modules = [
+            ./hosts/icarus
+          ];
+        };
 
         nixos = mkHost {
           hostname = "nixos";
