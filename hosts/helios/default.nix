@@ -1,5 +1,39 @@
 { config, pkgs, ... }:
 
+let
+  # Unbinds the eGPU's NVIDIA PCI functions before a physical unplug;
+  # removing a live PCIe device otherwise wedges the GPU or hangs the
+  # Thunderbolt controller (see the Xid 13 / resume-hang notes below).
+  egpu-eject = pkgs.writeShellApplication {
+    name = "egpu-eject";
+    runtimeInputs = [ pkgs.pciutils pkgs.psmisc ];
+    text = ''
+      if [ "$(id -u)" -ne 0 ]; then
+        exec sudo "$0" "$@"
+      fi
+
+      mapfile -t pci_addrs < <(lspci -D -d 10de: | cut -d' ' -f1)
+      if [ "''${#pci_addrs[@]}" -eq 0 ]; then
+        echo "No NVIDIA eGPU detected; nothing to eject." >&2
+        exit 1
+      fi
+
+      systemctl stop nvidia-persistenced.service 2>/dev/null || true
+
+      if compgen -G "/dev/nvidia[0-9]*" > /dev/null && fuser /dev/nvidia[0-9]* 2>/dev/null; then
+        echo "eGPU is still in use by the process(es) above; close them and try again." >&2
+        exit 1
+      fi
+
+      for addr in "''${pci_addrs[@]}"; do
+        echo "Removing $addr"
+        echo 1 > "/sys/bus/pci/devices/$addr/remove"
+      done
+
+      echo "eGPU removed from the kernel. It is now safe to unplug the Thunderbolt cable."
+    '';
+  };
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -22,7 +56,7 @@
   users.users.gazab.extraGroups = [ "networkmanager" "gamemode" ];
 
   allowedUnfreePackages = [ "vscode" "nvidia-x11" "nvidia-kernel-modules" "nvidia-settings" "unrar" "discord" ];
-  environment.systemPackages = [ pkgs.vscode pkgs.discord ];
+  environment.systemPackages = [ pkgs.vscode pkgs.discord egpu-eject ];
 
   # Without bolt, the eGPU's PCIe link stays unauthorized after hotplug.
   services.hardware.bolt.enable = true;
