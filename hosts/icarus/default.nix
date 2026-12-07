@@ -20,6 +20,7 @@
   environment.systemPackages = with pkgs; [
     teams-for-linux
     dotnetCorePackages.sdk_10_0
+    azure-cli
   ];
 
   # Do not change after install; see `man configuration.nix`.
