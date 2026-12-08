@@ -8,7 +8,7 @@
   };
 
   config = {
-    allowedUnfreePackages = [ "claude-code" "obsidian" ];
+    allowedUnfreePackages = [ "claude-code" "obsidian" "slack" "vscode" ];
 
     nixpkgs.config.allowUnfreePredicate = pkg:
       builtins.elem (lib.getName pkg) config.allowedUnfreePackages;

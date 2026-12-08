@@ -7,6 +7,7 @@
       user.name = "Gustav Tonér";
       user.email = "gustav.toner@gmail.com";
       init.defaultBranch = "main";
+      push.autoSetupRemote = true;
       alias = {
         a = "add";
         aa = "add --all";

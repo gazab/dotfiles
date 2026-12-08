@@ -44,5 +44,6 @@
     google-cloud-sdk
     nodejs
     obsidian
+    slack
   ];
 }
