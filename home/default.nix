@@ -1,7 +1,7 @@
 { ... }:
 
 {
-  imports = [ ./cli.nix ./niri.nix ./noctalia.nix ./obsidian.nix ];
+  imports = [ ./alacritty.nix ./cli.nix ./niri.nix ./noctalia.nix ./obsidian.nix ];
 
   home.username = "gazab";
   home.homeDirectory = "/home/gazab";
