@@ -49,6 +49,15 @@
         wallpaper_scheme = "m3-content";
         builtin = "Noctalia";
         community_palette = "Oxocarbon";
+        # Renders ~/.config/niri/noctalia.kdl from the live palette, which
+        # niri picks up via the absolute include in ./niri-config.kdl. noctalia
+        # also tries to add that include to config.kdl itself and will warn that
+        # it cannot, since Nix owns that file as a read-only symlink; the include
+        # is declared in niri-config.kdl instead, so the warning is expected.
+        templates = {
+          enable_builtin_templates = true;
+          builtin_ids = [ "niri" ];
+        };
       };
 
       # Empty directory would fall back to XDG_PICTURES_DIR, i.e. ~/Pictures

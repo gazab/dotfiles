@@ -37,10 +37,10 @@ layout {
 
     default-column-width { proportion 0.25; }
 
+    // Colors come from noctalia.kdl (see the include below), so only geometry
+    // is set here; a duplicate color key would be overridden by it anyway.
     focus-ring {
         width 4
-        active-color "#7fc8ff"
-        inactive-color "#505050"
     }
 
     border {
@@ -49,6 +49,25 @@ layout {
 }
 
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// Rounded corners for every window. clip-to-geometry is what actually clips
+// window content to the radius; without it the corners stay visually square.
+// 12 matches noctalia's bar radius (home/noctalia.nix).
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Focus-ring, border, tab-indicator and insert-hint colors generated from the
+// wallpaper palette by noctalia's built-in "niri" template, which is opted
+// into via theme.templates.builtin_ids in home/noctalia.nix.
+//
+// The path must be absolute: config.kdl is a Nix store symlink, so a relative
+// include would resolve inside the store rather than beside this file. niri
+// treats a missing include as a hard config error, so ~/.config/niri/noctalia.kdl
+// is kept as an unmanaged file that noctalia owns and overwrites; refresh it
+// by hand with `noctalia msg templates-apply`.
+include "/home/gazab/.config/niri/noctalia.kdl"
 
 window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
