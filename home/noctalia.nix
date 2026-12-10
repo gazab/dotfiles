@@ -6,5 +6,55 @@
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
+
+    # Rendered to ~/.config/noctalia/config.toml and checked at build time with
+    # `noctalia config validate`, so a bad key fails the rebuild instead of
+    # being silently dropped at runtime.
+    #
+    # Layering matters here: noctalia merges built-in defaults, then this file,
+    # then ~/.local/state/noctalia/settings.toml, which the Settings GUI writes.
+    # The state file loads last and wins, so a value changed in the GUI shadows
+    # the one below until that key is removed from settings.toml.
+    settings = {
+      # "default" is the built-in bar id (bar.order lists the active bars).
+      # The three widget lists are spelled out in full rather than overriding
+      # just the one that differs, so the layout can't drift when upstream
+      # changes its own defaults.
+      bar.default = {
+        position = "top";
+        thickness = 34;
+        start = [ "launcher" "wallpaper" "workspaces" ];
+        center = [ "clock" "screenshot" ];
+        end = [
+          "media"
+          "tray"
+          "notifications"
+          "clipboard"
+          "network"
+          "bluetooth"
+          "volume"
+          "brightness"
+          "battery"
+          "control-center"
+          "session"
+        ];
+      };
+
+      # source = "wallpaper" generates the palette from the active wallpaper,
+      # which leaves builtin/community_palette inert until source is switched
+      # to "builtin"/"community"; they're kept as the fallback choice.
+      theme = {
+        mode = "dark";
+        source = "wallpaper";
+        wallpaper_scheme = "m3-content";
+        builtin = "Noctalia";
+        community_palette = "Oxocarbon";
+      };
+
+      # Per-widget options live under [widget.<name>] and apply wherever that
+      # widget appears in the bar, e.g.:
+      # widget.clock.format = "{:%H:%M}";
+      # widget.tray.drawer = true;
+    };
   };
 }

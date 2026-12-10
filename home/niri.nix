@@ -21,9 +21,12 @@
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  # niri's shipped default config, with Mod+Return added as a second terminal
-  # bind (Mod+O for overview is already a default bind in this niri version).
-  # Writing this file replaces niri's built-in default entirely, so it's kept
-  # as a full, validated copy rather than a partial binds-only override.
+  # niri's shipped default config, with two deviations: Mod+Return added as a
+  # second terminal bind (Mod+O for overview is already a default bind in this
+  # niri version), and Super+Alt+L rebound from swaylock to noctalia's lock
+  # screen, so locking honors the [lockscreen] config in ./noctalia.nix instead
+  # of bypassing it. Writing this file replaces niri's built-in default
+  # entirely, so it's kept as a full, validated copy rather than a partial
+  # binds-only override.
   xdg.configFile."niri/config.kdl".text = builtins.readFile ./niri-config.kdl;
 }
