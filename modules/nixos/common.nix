@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./overlays.nix
     ./unfree.nix
     ./home-manager.nix
   ];
@@ -44,5 +45,6 @@
     google-cloud-sdk
     nodejs
     obsidian
+    slack
   ];
 }

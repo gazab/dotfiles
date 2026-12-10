@@ -7,6 +7,7 @@
       user.name = "Gustav Tonér";
       user.email = "gustav.toner@gmail.com";
       init.defaultBranch = "main";
+      push.autoSetupRemote = true;
       alias = {
         a = "add";
         aa = "add --all";
@@ -58,6 +59,9 @@
     settings = builtins.fromTOML (builtins.readFile ./starship.toml);
   };
 
+  # Comes from nixpkgs-unstable via modules/nixos/overlays.nix: claude-code
+  # ships several releases a week and nixos-26.05 does not backport them, and
+  # the Nix package is immutable so its built-in self-update cannot help.
   programs.claude-code.enable = true;
 
   home.file.".kube/switch-config.yaml".source = ./switch-config.yaml;

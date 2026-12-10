@@ -37,10 +37,10 @@ layout {
 
     default-column-width { proportion 0.25; }
 
+    // Colors come from noctalia.kdl (see the include below), so only geometry
+    // is set here; a duplicate color key would be overridden by it anyway.
     focus-ring {
         width 4
-        active-color "#7fc8ff"
-        inactive-color "#505050"
     }
 
     border {
@@ -49,6 +49,25 @@ layout {
 }
 
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// Rounded corners for every window. clip-to-geometry is what actually clips
+// window content to the radius; without it the corners stay visually square.
+// 12 matches noctalia's bar radius (home/noctalia.nix).
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Focus-ring, border, tab-indicator and insert-hint colors generated from the
+// wallpaper palette by noctalia's built-in "niri" template, which is opted
+// into via theme.templates.builtin_ids in home/noctalia.nix.
+//
+// The path must be absolute: config.kdl is a Nix store symlink, so a relative
+// include would resolve inside the store rather than beside this file. niri
+// treats a missing include as a hard config error, so ~/.config/niri/noctalia.kdl
+// is kept as an unmanaged file that noctalia owns and overwrites; refresh it
+// by hand with `noctalia msg templates-apply`.
+include "/home/gazab/.config/niri/noctalia.kdl"
 
 window-rule {
     match app-id=r#"firefox$"# title="^Picture-in-Picture$"
@@ -68,13 +87,24 @@ window-rule {
     open-on-output "DP-9"
 }
 
+// Show the wallpaper behind the workspace thumbnails in overview (Mod+O).
+// noctalia's [backdrop] in home/noctalia.nix renders a blurred, tinted copy of
+// the wallpaper as its own layer-shell surface; this hoists that surface into
+// niri's overview backdrop. Matching ^noctalia-backdrop rather than
+// ^noctalia-wallpaper is deliberate: the real wallpaper surface would also
+// stop scrolling between workspaces.
+layer-rule {
+    match namespace="^noctalia-backdrop"
+    place-within-backdrop true
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+T hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+Return hotkey-overlay-title="Open a Terminal: alacritty" { spawn "alacritty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
-    Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen: noctalia" { spawn "noctalia" "msg" "session" "lock"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
@@ -208,9 +238,15 @@ binds {
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
     Mod+W { toggle-column-tabbed-display; }
 
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    Print      hotkey-overlay-title="Screenshot a Region: noctalia" { spawn "noctalia" "msg" "screenshot-region"; }
+    Ctrl+Print hotkey-overlay-title="Screenshot the Monitor: noctalia" { spawn "noctalia" "msg" "screenshot-fullscreen"; }
+    Alt+Print  hotkey-overlay-title="Screenshot a Window: noctalia" { spawn "noctalia" "msg" "screenshot-window"; }
+
+    // The MX Keys S camera key has no keycode of its own: its firmware
+    // synthesizes Super+Shift+S, the Windows snipping-tool shortcut (confirmed
+    // with evtest -- it emits LEFTMETA+LEFTSHIFT+S as three ordinary keys).
+    // Binding that combo is what makes the key work; it needs no udev remap.
+    Mod+Shift+S hotkey-overlay-title="Screenshot a Region: noctalia" { spawn "noctalia" "msg" "screenshot-region"; }
 
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
