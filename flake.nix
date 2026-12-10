@@ -3,6 +3,12 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-26.05";
+
+    # A second, deliberately un-followed nixpkgs for packages that release far
+    # faster than the stable branch backports them. Costs an extra tree to
+    # fetch and evaluate; used only where a module opts in by `package`.
+    nixpkgs-unstable.url = "nixpkgs/nixos-unstable";
+
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";

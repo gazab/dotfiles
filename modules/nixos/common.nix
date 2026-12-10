@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./overlays.nix
     ./unfree.nix
     ./home-manager.nix
   ];
