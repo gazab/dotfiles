@@ -56,6 +56,17 @@
       # niri's own screenshot-path uses. "~" is expanded by noctalia.
       shell.screenshot.directory = "~/Pictures/Screenshots";
 
+      # A blurred, tinted copy of the wallpaper on its own layer-shell surface,
+      # which the ^noctalia-backdrop layer-rule in ./niri-config.kdl places in
+      # niri's overview backdrop. Both intensities accept 0.0 for a sharp,
+      # untinted copy. Off by default; when on, the surface and its wallpaper
+      # textures stay resident in GPU memory for the shell's lifetime.
+      backdrop = {
+        enabled = true;
+        blur_intensity = 0.5;
+        tint_intensity = 0.3;
+      };
+
       # Per-widget options live under [widget.<name>] and apply wherever that
       # widget appears in the bar, e.g.:
       # widget.clock.format = "{:%H:%M}";

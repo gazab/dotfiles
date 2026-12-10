@@ -55,6 +55,17 @@ window-rule {
     open-floating true
 }
 
+// Show the wallpaper behind the workspace thumbnails in overview (Mod+O).
+// noctalia's [backdrop] in home/noctalia.nix renders a blurred, tinted copy of
+// the wallpaper as its own layer-shell surface; this hoists that surface into
+// niri's overview backdrop. Matching ^noctalia-backdrop rather than
+// ^noctalia-wallpaper is deliberate: the real wallpaper surface would also
+// stop scrolling between workspaces.
+layer-rule {
+    match namespace="^noctalia-backdrop"
+    place-within-backdrop true
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
