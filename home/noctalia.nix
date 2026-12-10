@@ -51,6 +51,11 @@
         community_palette = "Oxocarbon";
       };
 
+      # Empty directory would fall back to XDG_PICTURES_DIR, i.e. ~/Pictures
+      # itself, mixing captures in with wallpapers; this matches the path
+      # niri's own screenshot-path uses. "~" is expanded by noctalia.
+      shell.screenshot.directory = "~/Pictures/Screenshots";
+
       # Per-widget options live under [widget.<name>] and apply wherever that
       # widget appears in the bar, e.g.:
       # widget.clock.format = "{:%H:%M}";
