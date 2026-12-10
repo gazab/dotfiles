@@ -195,9 +195,15 @@ binds {
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
     Mod+W { toggle-column-tabbed-display; }
 
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    Print      hotkey-overlay-title="Screenshot a Region: noctalia" { spawn "noctalia" "msg" "screenshot-region"; }
+    Ctrl+Print hotkey-overlay-title="Screenshot the Monitor: noctalia" { spawn "noctalia" "msg" "screenshot-fullscreen"; }
+    Alt+Print  hotkey-overlay-title="Screenshot a Window: noctalia" { spawn "noctalia" "msg" "screenshot-window"; }
+
+    // The MX Keys S camera key has no keycode of its own: its firmware
+    // synthesizes Super+Shift+S, the Windows snipping-tool shortcut (confirmed
+    // with evtest -- it emits LEFTMETA+LEFTSHIFT+S as three ordinary keys).
+    // Binding that combo is what makes the key work; it needs no udev remap.
+    Mod+Shift+S hotkey-overlay-title="Screenshot a Region: noctalia" { spawn "noctalia" "msg" "screenshot-region"; }
 
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
