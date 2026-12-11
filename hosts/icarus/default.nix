@@ -5,6 +5,7 @@
     ./hardware-configuration.nix
     ../../modules/nixos/desktop.nix
     ../../modules/nixos/niri.nix
+    ../../modules/nixos/android.nix
   ];
   
   # Use the systemd-boot EFI boot loader.
